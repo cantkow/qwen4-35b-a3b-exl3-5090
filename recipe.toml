@@ -1,0 +1,62 @@
+# Recipe defaults. `local.toml` next to this file overrides them for this host (copy local.example.toml);
+# an upper-case environment variable overrides both (e.g. DRAFTER=mtp CONTEXT=262144 python3 -m cuda up).
+
+[model]
+# EXL3 4.00 bpw (mul1 codebook, 250x2048 Hessian calibration) quantization of official Qwen/Qwen4-35B-A3B
+# (40 layers: 30 Gated DeltaNet + 10 Qwen Sparse Attention, 256 EXL3 4bpw mul1 routed experts top-8, verbatim
+# lossless BF16 backbone/attention/shared experts/HC/head/vision/MTP, 128-shard FP8 PLE n-gram table in host RAM;
+# 41.91 GiB on disk, 23.15-23.27 GiB resident GPU weights; 7.4741 vs 7.4817 BF16 WikiText-2 PPL).
+repo = "BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw"
+revision = "d9a86ee1ee4b5b68e387cb55048933f4c28cf7e7"
+served_name = "Qwen4-35B-A3B-EXL3-4bpw"
+model_dir = ""                   # optional pre-staged checkpoint directory; empty downloads the pinned HF snapshot
+
+# Official Qwen/Qwen4-35B-A3B compatibility tokenizer (also bundled at top level of the EXL3 HF repo).
+tokenizer_repo = "Qwen/Qwen4-35B-A3B"
+tokenizer_revision = "849378c8db0d4537b7c6731738147378729d8920"
+tokenizer_subdir = "tokenizer-compat"
+
+# External block-8 DFlash2 speculative drafter (754 MiB BF16, 5 sliding-window GQA layers + grouped causal convs).
+# Unused when serve.drafter = "mtp" (uses the checkpoint's built-in lossless BF16 MTP head with zero extra download).
+drafter_repo = "Blackfrost-AI/Cyber-Frost-35B-DFlash2"
+drafter_revision = "964e316ea4fdbb78079a37c7d0b998917edbba9d"
+drafter_dir = ""                 # optional pre-staged drafter directory; empty uses pinned HF snapshot
+
+[engine]
+# Qwen4-35B-A3B CUDA + EXL3 routed experts + DFlash2 branch on BobClawblaw/TensorFold
+# (based on qwen4-35b-5090-dflash2@b43ba144b / upstream ashhart/TensorFold df7412d48).
+tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_branch = "qwen4-35b-5090-exl3"
+tensorfold_sha = "2e03d1263d9e363eabf76d6aa179fa9e9b38f406"
+tensorfold_src = ""              # optional local TensorFold checkout; `build` adds a detached worktree under tf_cache
+zig = "~/.local/bin/zig"         # Zig 0.17.0 (.zig-version in the checkout)
+nvcc = "/usr/local/cuda/bin/nvcc"
+sm = 120                         # NVIDIA Blackwell RTX 5090 (sm_120); use 121 for DGX Spark GB10
+binary = ""                      # optional prebuilt tensorfold-native to serve with instead of the pinned build
+lib_dir = ""                     # optional dir with prebuilt libturbojpeg.so.0 / libwebpdecoder.so.3 / libtfgrammar.so
+build_codecs = true              # when vision=true, build pinned libjpeg-turbo 3.1.4.1 & libwebp 1.6.0 into ../lib if missing
+
+[local]
+host = "127.0.0.1"
+port = 30000
+hf_cache = "~/.cache/huggingface"
+tf_cache = "~/.cache/tensorfold-qwen4-35b-a3b-exl3"
+
+[serve]
+profile = "chat"                 # chat (speculative drafts) | reference (--no-drafts, plain target decode)
+vision = true                    # load the 27-layer BF16 Qwen-VL vision tower (--vision, ~1.53 GiB VRAM, up to 4 images/req)
+context = 262144                 # full 256K window fits 32 GB RTX 5090 with --vision + DFlash2/MTP + chunk=512
+parallel = 1                     # 1 stream fits 262K + vision + drafts in 32 GB VRAM (or 2 streams at ~131K)
+drafts = true                    # enable speculative decoding
+drafter = "dflash2"              # dflash2 (367-400 tok/s reasoning) | mtp (built-in, no extra drafter) | none (--no-drafts)
+chunk = 512                      # TF_FLASHNEXT_CHUNK / TF_FLASHNEXT_CHUNK_SOLO (saves ~3.5 GiB scratch vs default)
+thinking = false                 # off by default; requests or THINKING=true can enable reasoning_content
+max_tokens = 32768
+temperature = ""                 # "" lets clients choose (0 for greedy); set "0" to force greedy default
+prompt_cache_gib = 0.0           # 0 maximizes KV headroom on 32 GB VRAM
+loop_guard = false
+dashboard = false
+api_key = ""
+extra_args = ""
+extra_env = ""
+min_vram_mib = 30000

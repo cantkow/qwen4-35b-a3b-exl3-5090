@@ -1,0 +1,5 @@
+target_bpw: 4.0
+head_bits: 16
+tensors:
+  "*": 16
+  "model.language_model.layers.*.mlp.experts.*": 4

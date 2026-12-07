@@ -1,0 +1,26 @@
+# Host-local overrides (copy to local.toml; gitignored).
+
+[model]
+# Optional pre-staged local EXL3 4bpw checkpoint directory (empty downloads the pinned HF snapshot automatically).
+# model_dir = "/path/to/qwen4-35b-a3b-exl3-4bpw"
+# Optional pre-staged DFlash2 drafter directory (empty uses pinned HF cache snapshot; unused when drafter = "mtp").
+# drafter_dir = "/path/to/Cyber-Frost-35B-DFlash2"
+
+[engine]
+# zig = "~/.local/bin/zig"
+# nvcc = "/usr/local/cuda/bin/nvcc"
+# tensorfold_src = "/path/to/TensorFold"
+# binary = "/path/to/tensorfold-native"
+# lib_dir = "/path/to/tensorfold-native-libs"
+
+[local]
+host = "127.0.0.1"
+port = 30000
+# hf_cache = "~/.cache/huggingface"
+# tf_cache = "~/.cache/tensorfold-qwen4-35b-a3b-exl3"
+
+[serve]
+# vision = true
+# context = 262144
+# drafter = "dflash2"    # "dflash2" (fastest reasoning, 367-400 tok/s) | "mtp" (built-in, no extra drafter) | "none"
+# thinking = false

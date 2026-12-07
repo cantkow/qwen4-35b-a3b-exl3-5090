@@ -129,6 +129,12 @@ python3 -m cuda down
 
 ### Common Overrides (via `local.toml` or env vars)
 ```bash
+# Default: official RadixArk Qwen4-35B-A3B DFlash2 drafter (RadixArk/Qwen4-35B-A3B-Dflash2)
+DRAFTER=radixark python3 -m cuda up
+
+# Optional: Blackfrost Cyber-Frost DFlash2 drafter for cybersecurity workloads (alias: DRAFTER=cyber)
+DRAFTER=blackfrost python3 -m cuda up
+
 # Use built-in lossless MTP (zero external drafter download, 262K + vision)
 DRAFTER=mtp python3 -m cuda up
 
@@ -151,4 +157,4 @@ python3 -m cuda systemd --host 0.0.0.0 --port 30000
 
 ## License & Attribution
 
-Recipe scripts, config, and tests: **MIT** (`LICENSE`). Engine (`TensorFold`), model weights (`Qwen/Qwen4-35B-A3B`, `BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw`), and drafter (`Blackfrost-AI/Cyber-Frost-35B-DFlash2`): **Apache-2.0** (`NOTICE`, `LICENSES/Apache-2.0.txt`).
+Recipe scripts, config, and tests: **MIT** (`LICENSE`). Engine (`TensorFold`), model weights (`Qwen/Qwen4-35B-A3B`, `BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw`), and drafters (`RadixArk/Qwen4-35B-A3B-Dflash2` default, `Blackfrost-AI/Cyber-Frost-35B-DFlash2` optional cyber preset): **Apache-2.0** (`NOTICE`, `LICENSES/Apache-2.0.txt`).

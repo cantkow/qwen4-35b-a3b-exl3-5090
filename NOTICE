@@ -10,6 +10,8 @@ The default target checkpoint, BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw
 (https://huggingface.co/BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw), is an EXL3 4.00 bpw (`mul1` codebook) quantization
 of official Qwen/Qwen4-35B-A3B (https://huggingface.co/Qwen/Qwen4-35B-A3B, Apache License 2.0) with verbatim
 lossless BF16 backbone/vision/MTP weights and FP8 E4M3 PLE shards.
-The optional external block-8 DFlash2 speculative drafter is Blackfrost-AI/Cyber-Frost-35B-DFlash2
-(https://huggingface.co/Blackfrost-AI/Cyber-Frost-35B-DFlash2, Apache License 2.0).
+The default external block-8 DFlash2 speculative drafter is RadixArk/Qwen4-35B-A3B-Dflash2
+(https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2), with an optional cyber-specialized DFlash2 preset
+using Blackfrost-AI/Cyber-Frost-35B-DFlash2 (https://huggingface.co/Blackfrost-AI/Cyber-Frost-35B-DFlash2,
+Apache License 2.0).
 This recipe downloads weights directly from Hugging Face at pinned revisions and never redistributes weights.

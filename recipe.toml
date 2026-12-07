@@ -1,5 +1,5 @@
 # Recipe defaults. `local.toml` next to this file overrides them for this host (copy local.example.toml);
-# an upper-case environment variable overrides both (e.g. DRAFTER=mtp CONTEXT=262144 python3 -m cuda up).
+# an upper-case environment variable overrides both (e.g. DRAFTER=blackfrost CONTEXT=262144 python3 -m cuda up).
 
 [model]
 # EXL3 4.00 bpw (mul1 codebook, 250x2048 Hessian calibration) quantization of official Qwen/Qwen4-35B-A3B
@@ -16,10 +16,17 @@ tokenizer_repo = "Qwen/Qwen4-35B-A3B"
 tokenizer_revision = "849378c8db0d4537b7c6731738147378729d8920"
 tokenizer_subdir = "tokenizer-compat"
 
-# External block-8 DFlash2 speculative drafter (754 MiB BF16, 5 sliding-window GQA layers + grouped causal convs).
+# External block-8 DFlash2 speculative drafters (754 MiB BF16, 5 sliding-window GQA layers + grouped causal convs).
 # Unused when serve.drafter = "mtp" (uses the checkpoint's built-in lossless BF16 MTP head with zero extra download).
-drafter_repo = "Blackfrost-AI/Cyber-Frost-35B-DFlash2"
-drafter_revision = "964e316ea4fdbb78079a37c7d0b998917edbba9d"
+# Default (serve.drafter = "radixark" or "dflash2"): official stock Qwen4-35B-A3B DFlash2 drafter.
+radixark_drafter_repo = "RadixArk/Qwen4-35B-A3B-Dflash2"
+radixark_drafter_revision = "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
+# Optional cyber-specialized DFlash2 drafter (serve.drafter = "blackfrost" or "cyber").
+blackfrost_drafter_repo = "Blackfrost-AI/Cyber-Frost-35B-DFlash2"
+blackfrost_drafter_revision = "964e316ea4fdbb78079a37c7d0b998917edbba9d"
+# Optional explicit overrides (empty resolves from the selected preset above).
+drafter_repo = ""
+drafter_revision = ""
 drafter_dir = ""                 # optional pre-staged drafter directory; empty uses pinned HF snapshot
 
 [engine]
@@ -48,7 +55,7 @@ vision = true                    # load the 27-layer BF16 Qwen-VL vision tower (
 context = 262144                 # full 256K window fits 32 GB RTX 5090 with --vision + DFlash2/MTP + chunk=512
 parallel = 1                     # 1 stream fits 262K + vision + drafts in 32 GB VRAM (or 2 streams at ~131K)
 drafts = true                    # enable speculative decoding
-drafter = "dflash2"              # dflash2 (367-400 tok/s reasoning) | mtp (built-in, no extra drafter) | none (--no-drafts)
+drafter = "radixark"             # radixark (default DFlash2, alias: dflash2) | blackfrost (cyber DFlash2, alias: cyber) | mtp | none
 chunk = 512                      # TF_FLASHNEXT_CHUNK / TF_FLASHNEXT_CHUNK_SOLO (saves ~3.5 GiB scratch vs default)
 thinking = false                 # off by default; requests or THINKING=true can enable reasoning_content
 max_tokens = 32768

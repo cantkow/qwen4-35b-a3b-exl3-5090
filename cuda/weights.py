@@ -50,11 +50,13 @@ def ensure_drafter(s: Settings, *, download: bool = True) -> Path | None:
                 raise RuntimeError(f"drafter_dir missing {name}: {p}")
         return p
 
-    snap = _snapshot_path(s, s.drafter_repo, s.drafter_revision)
+    repo = s.effective_drafter_repo
+    revision = s.effective_drafter_revision
+    snap = _snapshot_path(s, repo, revision)
     if not all((snap / name).is_file() for name in DRAFTER_FILES):
         if not download:
             raise RuntimeError(f"drafter snapshot missing at {snap}; run `python3 -m cuda download`")
-        snap = _hf_download(s, s.drafter_repo, s.drafter_revision, include=["config.json", "model.safetensors", "LICENSE", "README.md", "SHA256SUMS"])
+        snap = _hf_download(s, repo, revision, include=["config.json", "model.safetensors", "README.md"])
     return snap
 
 

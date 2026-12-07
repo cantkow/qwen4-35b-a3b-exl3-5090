@@ -14,7 +14,8 @@ RECIPE_TOML = ROOT / "recipe.toml"
 LOCAL_TOML = ROOT / "local.toml"
 
 VALID_PROFILES = ("chat", "reference")
-VALID_DRAFTERS = ("dflash2", "mtp", "none")
+DFLASH2_DRAFTERS = ("radixark", "dflash2", "blackfrost", "cyber")
+VALID_DRAFTERS = (*DFLASH2_DRAFTERS, "mtp", "none")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -37,6 +38,10 @@ class Settings:
     tokenizer_repo: str = ""
     tokenizer_revision: str = ""
     tokenizer_subdir: str = "tokenizer-compat"
+    radixark_drafter_repo: str = ""
+    radixark_drafter_revision: str = ""
+    blackfrost_drafter_repo: str = ""
+    blackfrost_drafter_revision: str = ""
     drafter_repo: str = ""
     drafter_revision: str = ""
     drafter_dir: str = ""
@@ -65,7 +70,7 @@ class Settings:
     context: int = 262144
     parallel: int = 1
     drafts: bool = True
-    drafter: str = "dflash2"
+    drafter: str = "radixark"
     chunk: int = 512
     thinking: bool = False
     max_tokens: int = 32768
@@ -97,10 +102,38 @@ class Settings:
         return self.tf_cache_dir / "staged" / f"{self.repo.replace('/', '--')}@{self.revision[:12]}"
 
     @property
+    def effective_drafter_preset(self) -> str:
+        if self.drafter in ("blackfrost", "cyber"):
+            return "blackfrost"
+        if self.drafter in ("radixark", "dflash2"):
+            return "radixark"
+        return self.drafter
+
+    @property
+    def effective_drafter_repo(self) -> str:
+        if self.drafter_repo:
+            return self.drafter_repo
+        if self.effective_drafter_preset == "blackfrost":
+            return self.blackfrost_drafter_repo
+        if self.effective_drafter_preset == "radixark":
+            return self.radixark_drafter_repo
+        return ""
+
+    @property
+    def effective_drafter_revision(self) -> str:
+        if self.drafter_revision:
+            return self.drafter_revision
+        if self.effective_drafter_preset == "blackfrost":
+            return self.blackfrost_drafter_revision
+        if self.effective_drafter_preset == "radixark":
+            return self.radixark_drafter_revision
+        return ""
+
+    @property
     def staged_drafter_dir(self) -> Path:
         if self.drafter_dir:
             return self.path(self.drafter_dir)
-        return self.hf_cache_dir / "hub" / f"models--{self.drafter_repo.replace('/', '--')}" / "snapshots" / self.drafter_revision
+        return self.hf_cache_dir / "hub" / f"models--{self.effective_drafter_repo.replace('/', '--')}" / "snapshots" / self.effective_drafter_revision
 
     @property
     def binary_path(self) -> Path:
@@ -122,7 +155,7 @@ class Settings:
 
     @property
     def effective_dflash2(self) -> bool:
-        return self.effective_drafts and self.drafter == "dflash2"
+        return self.effective_drafts and self.drafter in DFLASH2_DRAFTERS
 
     def serve_env(self) -> dict[str, str]:
         env: dict[str, str] = {}
@@ -186,7 +219,13 @@ class Settings:
         if not self.effective_drafts:
             draft_label = "off (--no-drafts)"
         elif self.effective_dflash2:
-            draft_label = f"DFlash2 ({self.drafter_repo}@{self.drafter_revision[:12]})" if self.drafter_repo else f"DFlash2 ({self.drafter_dir})"
+            repo = self.effective_drafter_repo
+            rev = self.effective_drafter_revision
+            preset = self.effective_drafter_preset
+            if self.drafter_dir:
+                draft_label = f"DFlash2 ({preset}: {self.drafter_dir})"
+            else:
+                draft_label = f"DFlash2 ({preset}: {repo}@{rev[:12]})"
         else:
             draft_label = "embedded NVFP4-packed MTP"
         vision_label = "on (--vision)" if self.vision else "off"
@@ -267,10 +306,12 @@ def validate(s: Settings) -> list[str]:
     if s.drafter not in VALID_DRAFTERS:
         problems.append(f"serve.drafter must be one of {VALID_DRAFTERS} (got {s.drafter!r})")
     if s.effective_dflash2 and not s.drafter_dir:
-        if not s.drafter_repo:
-            problems.append("model.drafter_repo must be set when serve.drafter='dflash2' and drafter_dir is empty")
-        if not HEX40.match(s.drafter_revision):
-            problems.append(f"model.drafter_revision must be a 40-char git SHA (got {s.drafter_revision!r})")
+        if not s.effective_drafter_repo:
+            problems.append(f"drafter repo must be set for serve.drafter={s.drafter!r} when drafter_dir is empty")
+        if not HEX40.match(s.effective_drafter_revision):
+            problems.append(
+                f"drafter revision must be a 40-char git SHA for serve.drafter={s.drafter!r} (got {s.effective_drafter_revision!r})"
+            )
     if not (1 <= s.context <= 262144):
         problems.append(f"serve.context must be between 1 and 262144 (got {s.context})")
     if not (1 <= s.parallel <= 16):

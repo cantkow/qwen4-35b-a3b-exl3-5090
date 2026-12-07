@@ -4,7 +4,7 @@
 # Optional pre-staged local EXL3 4bpw checkpoint directory (empty downloads the pinned HF snapshot automatically).
 # model_dir = "/path/to/qwen4-35b-a3b-exl3-4bpw"
 # Optional pre-staged DFlash2 drafter directory (empty uses pinned HF cache snapshot; unused when drafter = "mtp").
-# drafter_dir = "/path/to/Cyber-Frost-35B-DFlash2"
+# drafter_dir = "/path/to/Qwen4-35B-A3B-Dflash2"
 
 [engine]
 # zig = "~/.local/bin/zig"
@@ -22,5 +22,5 @@ port = 30000
 [serve]
 # vision = true
 # context = 262144
-# drafter = "dflash2"    # "dflash2" (fastest reasoning, 367-400 tok/s) | "mtp" (built-in, no extra drafter) | "none"
+# drafter = "radixark"   # "radixark" (default DFlash2, alias: "dflash2") | "blackfrost" (cyber DFlash2, alias: "cyber") | "mtp" | "none"
 # thinking = false

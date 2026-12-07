@@ -11,6 +11,8 @@ from .config import ROOT, Settings
 
 def render(s: Settings, *, host: str | None = None, port: int | None = None) -> str:
     env_lines = [f"Environment={k}={shlex.quote(v)}" for k, v in sorted(s.serve_env().items())]
+    if s.drafter != "radixark":
+        env_lines.append(f"Environment=DRAFTER={shlex.quote(s.drafter)}")
     if host is not None:
         env_lines.append(f"Environment=HOST={shlex.quote(host)}")
     if port is not None:

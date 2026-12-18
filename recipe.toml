@@ -30,9 +30,9 @@ drafter_revision = ""
 drafter_dir = ""                 # optional pre-staged drafter directory; empty uses pinned HF snapshot
 
 [engine]
-# Qwen4-35B-A3B CUDA + EXL3 routed experts + DFlash2 branch on BobClawblaw/TensorFold
+# Qwen4-35B-A3B CUDA + EXL3 routed experts + DFlash2 branch on cantkow/TensorFold
 # (based on qwen4-35b-5090-dflash2@b43ba144b / upstream ashhart/TensorFold df7412d48).
-tensorfold_repo = "https://github.com/BobClawblaw/TensorFold.git"
+tensorfold_repo = "https://github.com/cantkow/TensorFold.git"
 tensorfold_branch = "qwen4-35b-5090-exl3"
 tensorfold_sha = "2e03d1263d9e363eabf76d6aa179fa9e9b38f406"
 tensorfold_src = ""              # optional local TensorFold checkout; `build` adds a detached worktree under tf_cache

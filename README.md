@@ -1,13 +1,13 @@
 # Qwen4-35B-A3B EXL3 4bpw (`mul1`) + DFlash2 / MTP + Vision on 1× RTX 5090 (32 GB)
 
-Native CUDA serving recipe for official **[Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)** quantized to **EXL3 4.00 bpw (`mul1` codebook)** ([BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw](https://huggingface.co/BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw) @ `d9a86ee1ee4b`) running in **TensorFold** (`BobClawblaw/TensorFold` branch `qwen4-35b-5090-exl3` @ `2e03d1263d9e`) on a single **32 GB NVIDIA RTX 5090 (`sm_120`)**.
+Native CUDA serving recipe for official **[Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)** quantized to **EXL3 4.00 bpw (`mul1` codebook)** ([BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw](https://huggingface.co/BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw) @ `d9a86ee1ee4b`) running in **TensorFold** (`cantkow/TensorFold` branch `qwen4-35b-5090-exl3` @ `2e03d1263d9e`) on a single **32 GB NVIDIA RTX 5090 (`sm_120`)**.
 
 - **Full `262,144` BF16 KV context + `--vision` + DFlash2** simultaneously in 32 GB VRAM (`23.27 GiB` model, `6.01 GiB/stream`, `~24.6 / 32.6 GiB` idle VRAM).
 - **6 / 6 `recipe-harness` gate PASS:** **10/10** logic (thinking off, **369.4 tok/s**), **10/10** logic (thinking on, **403.5 tok/s**), **6/6** vision (**249.2 tok/s**), **18/18** structured, **5/5** tools, **4/4 exact** speculative parity (**287.2** vs **153.2 tok/s**, **1.87×**).
 - **Essentially lossless vs BF16:** WikiText-2 perplexity **`7.4741`** vs **`7.4817`** BF16 (**`-0.10%`**), **0.0393** mean KL (`0.00028` median KL on high-confidence tokens), **92.18%** exact greedy top-1 agreement across 204,800 tokens.
 - **Zero-drafter fallback included:** Preserves all **31 lossless BF16 `mtp.*` tensors**, so `DRAFTER=mtp` serves built-in MTP at **262K + vision** with no external drafter download (`290.3` / `276.6 tok/s`, **10/10 + 10/10**).
 
-**Live `recipe-harness` dashboard:** [Run `20261207-051917-logic`](https://bobclawblaw.github.io/recipe-harness/target/qwen4-35b-a3b-exl3-5090/20261207-051917-logic/) | [10-Question Logic Gate](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/)
+**Live `recipe-harness` dashboard:** [Run `20261207-051917-logic`](https://recipes.c21r.com/target/qwen4-35b-a3b-exl3-5090/20261207-051917-logic/) | [10-Question Logic Gate](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/)
 
 ---
 
@@ -58,16 +58,16 @@ Served on 1× NVIDIA RTX 5090 (32 GB, `sm_120`), `recipe_commit = 4afb014`, `eng
 
 | # | Question | Dimension | Want | Thinking Off | Thinking On | Trace |
 |---:|---|---|---:|---|---|---|
-| 1 | `river-capacity` | Premise faithfulness | `3` | **PASS** (`3`, 273.3 tok/s, 2.09s) | **PASS** (`3`, 303.8 tok/s, 1.46s, 598c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/river-capacity/) |
-| 2 | `syllogism` | Formal syllogistic logic | `C` | **PASS** (`C`, 343.6 tok/s, 1.57s) | **PASS** (`C`, 311.7 tok/s, 1.94s, 1,011c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/syllogism/) |
-| 3 | `knights-knaves` | Self-referential deduction | `Bob` | **PASS** (`Bob`, 410.2 tok/s, 0.94s) | **PASS** (`Bob`, 377.5 tok/s, 2.02s, 1,290c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/knights-knaves/) |
-| 4 | `scheduling-csp` | Constraint satisfaction | `Delta` | **PASS** (`Delta`, 335.8 tok/s, 1.77s) | **PASS** (`Delta`, 377.7 tok/s, 1.59s, 608c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/scheduling-csp/) |
-| 5 | `bayes-base-rate` | Base-rate Bayes | `25` | **PASS** (`25`, 457.1 tok/s, 1.17s) | **PASS** (`25`, 462.0 tok/s, 0.89s, 250c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/bayes-base-rate/) |
-| 6 | `state-tracking` | Sequential mutation | `23` | **PASS** (`23`, 501.5 tok/s, 0.66s) | **PASS** (`23`, 518.8 tok/s, 1.09s, 497c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/state-tracking/) |
-| 7 | `code-trace` | Control-flow simulation | `68` | **PASS** (`68`, 471.7 tok/s, 0.78s) | **PASS** (`68`, 514.4 tok/s, 1.35s, 497c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/code-trace/) |
-| 8 | `adversarial-pigeonhole` | Worst-case combinatorics | `21` | **PASS** (`21`, 297.1 tok/s, 2.76s) | **PASS** (`21`, 359.2 tok/s, 2.07s, 1,237c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/adversarial-pigeonhole/) |
-| 9 | `modular-crt` | Modular arithmetic (CRT) | `58` | **PASS** (`58`, 519.6 tok/s, 1.28s) | **PASS** (`58`, 503.0 tok/s, 1.32s, 327c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/modular-crt/) |
-| 10 | `dedup-invariant` | Ratio invariant | `100` | **PASS** (`100`, 371.2 tok/s, 0.82s) | **PASS** (`100`, 482.6 tok/s, 0.63s, 119c) | [Trace](https://bobclawblaw.github.io/recipe-harness/logic/qwen4-35b-a3b-exl3-5090/dedup-invariant/) |
+| 1 | `river-capacity` | Premise faithfulness | `3` | **PASS** (`3`, 273.3 tok/s, 2.09s) | **PASS** (`3`, 303.8 tok/s, 1.46s, 598c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/river-capacity/) |
+| 2 | `syllogism` | Formal syllogistic logic | `C` | **PASS** (`C`, 343.6 tok/s, 1.57s) | **PASS** (`C`, 311.7 tok/s, 1.94s, 1,011c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/syllogism/) |
+| 3 | `knights-knaves` | Self-referential deduction | `Bob` | **PASS** (`Bob`, 410.2 tok/s, 0.94s) | **PASS** (`Bob`, 377.5 tok/s, 2.02s, 1,290c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/knights-knaves/) |
+| 4 | `scheduling-csp` | Constraint satisfaction | `Delta` | **PASS** (`Delta`, 335.8 tok/s, 1.77s) | **PASS** (`Delta`, 377.7 tok/s, 1.59s, 608c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/scheduling-csp/) |
+| 5 | `bayes-base-rate` | Base-rate Bayes | `25` | **PASS** (`25`, 457.1 tok/s, 1.17s) | **PASS** (`25`, 462.0 tok/s, 0.89s, 250c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/bayes-base-rate/) |
+| 6 | `state-tracking` | Sequential mutation | `23` | **PASS** (`23`, 501.5 tok/s, 0.66s) | **PASS** (`23`, 518.8 tok/s, 1.09s, 497c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/state-tracking/) |
+| 7 | `code-trace` | Control-flow simulation | `68` | **PASS** (`68`, 471.7 tok/s, 0.78s) | **PASS** (`68`, 514.4 tok/s, 1.35s, 497c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/code-trace/) |
+| 8 | `adversarial-pigeonhole` | Worst-case combinatorics | `21` | **PASS** (`21`, 297.1 tok/s, 2.76s) | **PASS** (`21`, 359.2 tok/s, 2.07s, 1,237c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/adversarial-pigeonhole/) |
+| 9 | `modular-crt` | Modular arithmetic (CRT) | `58` | **PASS** (`58`, 519.6 tok/s, 1.28s) | **PASS** (`58`, 503.0 tok/s, 1.32s, 327c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/modular-crt/) |
+| 10 | `dedup-invariant` | Ratio invariant | `100` | **PASS** (`100`, 371.2 tok/s, 0.82s) | **PASS** (`100`, 482.6 tok/s, 0.63s, 119c) | [Trace](https://recipes.c21r.com/logic/qwen4-35b-a3b-exl3-5090/dedup-invariant/) |
 
 ### Speculative Decoding (`DFlash2` vs Undrafted)
 
@@ -94,9 +94,9 @@ Served on 1× NVIDIA RTX 5090 (32 GB, `sm_120`), `recipe_commit = 4afb014`, `eng
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | **This recipe (`Qwen4-35B-A3B` EXL3 4bpw + DFlash2)** | **23.27 GiB** | **262,144** (1 stream) | **10/10** (`369.4 t/s`) | **10/10** (`403.5 t/s`) | **6/6** (`249.2 t/s`) | **287.2** vs 153.2 (**1.87×**, 4/4 exact) | **7.4741** vs 7.4817 (**-0.10%**) |
 | **This recipe (`DRAFTER=mtp`, built-in MTP)** | **23.15 GiB** | **262,144** (1 stream) | **10/10** (`290.3 t/s`) | **10/10** (`276.6 t/s`) | **6/6** (`66.7 t/s`) | **208.1** vs 152.3 (`1.37×`, 4/4 exact) | **7.4741** vs 7.4817 (**-0.10%**) |
-| [Qwen4-35B-OBLITERATED EXL3 4bpw + DFlash2](https://github.com/BobClawblaw/qwen4-35b-obliterated-exl3-5090) | 23.27 GiB | **262,144** (1 stream) | 9/10 (`383.3 t/s`) | **10/10** (`382.9 t/s`) | **6/6** (`234.6 t/s`) | **296.7** vs 153.2 (**1.94×**, 4/4 exact) | 7.6192 vs 7.6106 (+0.11%) |
+| [Qwen4-35B-OBLITERATED EXL3 4bpw + DFlash2](https://github.com/cantkow/qwen4-35b-obliterated-exl3-5090) | 23.27 GiB | **262,144** (1 stream) | 9/10 (`383.3 t/s`) | **10/10** (`382.9 t/s`) | **6/6** (`234.6 t/s`) | **296.7** vs 153.2 (**1.94×**, 4/4 exact) | 7.6192 vs 7.6106 (+0.11%) |
 | [Cyber-Frost-35B NVFP4 + DFlash2](https://github.com/BobClawblaw/cyber-frost-35b-nvfp4-5090-dflash2) | 24.87 GiB | 196,608 (1 stream) | 9/10 (`399.4 t/s`) | **10/10** (`377.9 t/s`) | **6/6** (`220.8 t/s`) | **300.6** vs 157.9 (**1.90×**, 4/4 exact) | — |
-| [Cyber-Frost-35B NVFP4 + MTP](https://github.com/BobClawblaw/cyber-frost-35b-nvfp4-5090) | 24.87 GiB | 196,608 (1 stream) | 9/10 (`286.1 t/s`) | **10/10** (`280.3 t/s`) | — | 273–331 t/s (ruler) | — |
+| [Cyber-Frost-35B NVFP4 + MTP](https://github.com/cantkow/cyber-frost-35b-nvfp4-5090) | 24.87 GiB | 196,608 (1 stream) | 9/10 (`286.1 t/s`) | **10/10** (`280.3 t/s`) | — | 273–331 t/s (ruler) | — |
 
 ---
 
@@ -108,7 +108,7 @@ Served on 1× NVIDIA RTX 5090 (32 GB, `sm_120`), `recipe_commit = 4afb014`, `eng
 
 ### Run
 ```bash
-git clone https://github.com/BobClawblaw/qwen4-35b-a3b-exl3-5090.git
+git clone https://github.com/cantkow/qwen4-35b-a3b-exl3-5090.git
 cd qwen4-35b-a3b-exl3-5090
 
 # Validate resolved settings & serve command (no downloads or GPU access)

@@ -3,7 +3,7 @@ documentation) are licensed under the MIT License; see LICENSE.
 
 The inference engine built and served by this recipe is TensorFold (https://github.com/ashhart/TensorFold,
 Apache License 2.0, copyright the TensorFold contributors), extended on the `qwen4-35b-5090-exl3` branch of
-BobClawblaw/TensorFold (https://github.com/BobClawblaw/TensorFold/tree/qwen4-35b-5090-exl3) under the same
+cantkow/TensorFold (https://github.com/cantkow/TensorFold/tree/qwen4-35b-5090-exl3) under the same
 Apache License 2.0; see LICENSES/Apache-2.0.txt.
 
 The default target checkpoint, BobClawblaw/Qwen4-35B-A3B-EXL3-4bpw
